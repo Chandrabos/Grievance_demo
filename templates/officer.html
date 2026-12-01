@@ -1,215 +1,233 @@
 
 {% extends "base.html" %}
 
+{% block title %}Officer Dashboard | Grievance AI{% endblock %}
+{% block page_heading %}Officer Dashboard{% endblock %}
+
 {% block content %}
 
-<h2>Officer Dashboard</h2>
+<div class="welcome-section">
+    <div>
+        <h1>Welcome, Officer 👋</h1>
+        <p>Monitor complaints and manage grievance resolution.</p>
+    </div>
 
-<div class="stats">
+    <div class="date-label">Grievance Management</div>
+</div>
 
-    <div class="stat">
-        <h3>Total Complaints</h3>
+<!-- STATISTICS -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <p>Total Complaints</p>
         <h2>{{ total }}</h2>
+        <small>All registered complaints</small>
     </div>
 
-    <div class="stat">
-        <h3>Pending</h3>
+    <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <p>Pending Complaints</p>
         <h2>{{ pending }}</h2>
+        <small>Awaiting resolution</small>
     </div>
 
-    <div class="stat">
-        <h3>Solved</h3>
+    <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <p>Solved Complaints</p>
         <h2>{{ solved }}</h2>
+        <small>Successfully resolved</small>
     </div>
 
 </div>
-
 
 <!-- CSV UPLOAD -->
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Upload Complaint Dataset</h2>
+            <p>Import multiple complaints using a CSV file.</p>
+        </div>
+        <span class="panel-icon">⇧</span>
+    </div>
 
-<div class="card">
-
-    <h2>Bulk Complaint Upload</h2>
-
-    <p>Upload CSV containing multiple complaints.</p>
-
-    <form action="/upload-csv"
+    <form action="{{ url_for('upload_csv') }}"
           method="POST"
-          enctype="multipart/form-data">
+          enctype="multipart/form-data"
+          class="upload-form">
 
-        <label>Select CSV File</label>
+        <input type="file"
+               name="csv_file"
+               accept=".csv"
+               required>
 
-        <input
-            type="file"
-            name="csv_file"
-            accept=".csv"
-            required
-        >
-
-        <button type="submit">
+        <button type="submit" class="primary-btn">
             Upload CSV
         </button>
-
     </form>
 
-    <p>
-        Required columns:
-        problem, state, district, department
-    </p>
-
-    <p>
-        Optional column: status
-    </p>
-
-    <a href="{{ url_for('static', filename='sample.csv') }}">
-        Download CSV Format
-    </a>
-
+    <small class="helper-text">
+        Required columns: problem, state, district, department.
+        Maximum upload size: 10 MB.
+    </small>
 </div>
 
+<!-- FILTERS -->
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Filter Complaints</h2>
+            <p>Find complaints using location, department and status.</p>
+        </div>
+    </div>
 
-<!-- FILTER -->
+    <form action="{{ url_for('filter_complaints') }}"
+          method="GET"
+          class="filter-grid">
 
-<div class="card">
+        <input type="text"
+               name="state"
+               placeholder="State">
 
-    <h3>Filter Complaints</h3>
+        <input type="text"
+               name="district"
+               placeholder="District">
 
-    <form action="/filter" method="GET">
-
-        <label>State</label>
-
-        <select name="state">
-            <option value="">All States</option>
-            <option>Madhya Pradesh</option>
-            <option>Uttar Pradesh</option>
-            <option>Delhi</option>
-        </select>
-
-        <label>District</label>
-
-        <select name="district">
-            <option value="">All Districts</option>
-            <option>Bhopal</option>
-            <option>Indore</option>
-            <option>Ujjain</option>
-            <option>Jabalpur</option>
-        </select>
-
-        <label>Department</label>
-
-        <select name="department">
-            <option value="">All Departments</option>
-            <option>Water Supply</option>
-            <option>Electricity</option>
-            <option>Roads</option>
-            <option>Sanitation</option>
-            <option>Health</option>
-            <option>Education</option>
-            <option>Food and Civil Supplies</option>
-            <option>Drainage</option>
-        </select>
-
-        <label>Status</label>
+        <input type="text"
+               name="department"
+               placeholder="Department">
 
         <select name="status">
             <option value="">All Status</option>
-            <option>Pending</option>
-            <option>Solved</option>
+            <option value="Pending">Pending</option>
+            <option value="Solved">Solved</option>
         </select>
 
-        <button type="submit">
+        <button type="submit" class="primary-btn">
             Apply Filters
         </button>
 
+        <a href="{{ url_for('officer') }}" class="reset-btn">
+            Reset
+        </a>
+
     </form>
-
 </div>
-
 
 <!-- COMPLAINT TABLE -->
+<div class="panel">
 
-<div class="card">
+    <div class="panel-heading">
+        <div>
+            <h2>Complaint Records</h2>
+            <p>Review and update registered complaints.</p>
+        </div>
 
-    <h3>Complaint Records</h3>
+        <span class="record-count">
+            {{ complaints|length }} Records
+        </span>
+    </div>
 
-    <table>
+    <div class="table-container">
 
-        <tr>
-            <th>ID</th>
-            <th>Problem</th>
-            <th>Location</th>
-            <th>Department</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Problem</th>
+                    <th>State</th>
+                    <th>District</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Officer Action</th>
+                </tr>
+            </thead>
 
-        {% for c in complaints %}
+            <tbody>
 
-        <tr>
+                {% for complaint in complaints %}
 
-            <td>{{ c.id }}</td>
+                <tr>
+                    <td>#{{ complaint.id }}</td>
 
-            <td>{{ c.problem }}</td>
+                    <td class="problem-cell">
+                        {{ complaint.problem }}
+                    </td>
 
-            <td>
-                {{ c.district }}, {{ c.state }}
-            </td>
+                    <td>{{ complaint.state }}</td>
+                    <td>{{ complaint.district }}</td>
+                    <td>{{ complaint.department }}</td>
 
-            <td>{{ c.department }}</td>
+                    <td>
+                        {% if complaint.status == 'Solved' %}
+                            <span class="badge solved">Solved</span>
+                        {% else %}
+                            <span class="badge pending">Pending</span>
+                        {% endif %}
+                    </td>
 
-            <td>{{ c.status }}</td>
+                    <td>{{ complaint.created_at }}</td>
 
-            <td>
+                    <td>
+                        <form action="{{ url_for('update_complaint', complaint_id=complaint.id) }}"
+                              method="POST"
+                              class="update-form">
 
-                <form
-                    method="POST"
-                    action="/update/{{ c.id }}"
-                >
+                            <select name="status">
+                                <option value="Pending"
+                                    {% if complaint.status == 'Pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
 
-                    <select name="status">
+                                <option value="Solved"
+                                    {% if complaint.status == 'Solved' %}selected{% endif %}>
+                                    Solved
+                                </option>
+                            </select>
 
-                        <option value="Pending"
-                        {% if c.status == 'Pending' %}selected{% endif %}>
-                            Pending
-                        </option>
+                            <input type="text"
+                                   name="officer_note"
+                                   placeholder="Officer note"
+                                   value="{{ complaint.officer_note or '' }}">
 
-                        <option value="Solved"
-                        {% if c.status == 'Solved' %}selected{% endif %}>
-                            Solved
-                        </option>
+                            <button type="submit" class="small-btn">
+                                Update
+                            </button>
 
-                    </select>
+                        </form>
+                    </td>
+                </tr>
 
-                    <input
-                        name="officer_note"
-                        placeholder="Officer remarks"
-                    >
+                {% else %}
 
-                    <button type="submit">
-                        Update
-                    </button>
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        <div class="empty-icon">▤</div>
+                        <strong>No complaints found</strong>
+                        <p>Upload a CSV dataset to view complaint records.</p>
+                    </td>
+                </tr>
 
-                </form>
+                {% endfor %}
 
-            </td>
+            </tbody>
+        </table>
 
-        </tr>
-
-        {% else %}
-
-        <tr>
-            <td colspan="6">No complaints found.</td>
-        </tr>
-
-        {% endfor %}
-
-    </table>
-
+    </div>
 </div>
 
+<!-- AI ANALYSIS LINK -->
+<div class="analysis-banner">
+    <div>
+        <span class="analysis-label">AI POWERED INSIGHTS</span>
+        <h2>Discover hidden complaint patterns</h2>
+        <p>Use AI analysis to identify recurring issues and root causes.</p>
+    </div>
 
-<a href="/analysis">
-    <button>Open AI Analysis</button>
-</a>
+    <a href="{{ url_for('analysis') }}" class="analysis-btn">
+        Open AI Analysis →
+    </a>
+</div>
 
 {% endblock %}
