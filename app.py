@@ -8,49 +8,17 @@ import pandas as pd
 from database import init_db, get_connection
 
 app = Flask(__name__)
-app.secret_key = "grievance-ai-secret-key"
+
+app.secret_key = "change-this-to-a-secure-secret"
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 init_db()
 
 
-# HOME
+# HOME - OFFICER DASHBOARD
 @app.route("/")
 def home():
-    return redirect(url_for("citizen"))
-
-
-# CITIZEN PORTAL
-@app.route("/citizen", methods=["GET", "POST"])
-def citizen():
-
-    if request.method == "POST":
-
-        problem = request.form.get("problem", "").strip()
-        state = request.form.get("state", "").strip()
-        district = request.form.get("district", "").strip()
-        department = request.form.get("department", "").strip()
-
-        if not all([problem, state, district, department]):
-            flash("Please fill all fields.")
-            return redirect(url_for("citizen"))
-
-        conn = get_connection()
-
-        conn.execute("""
-            INSERT INTO complaints
-            (problem, state, district, department)
-            VALUES (?, ?, ?, ?)
-        """, (problem, state, district, department))
-
-        conn.commit()
-        conn.close()
-
-        flash("Complaint submitted successfully!")
-
-        return redirect(url_for("citizen"))
-
-    return render_template("citizen.html")
+    return redirect(url_for("officer"))
 
 
 # OFFICER DASHBOARD
@@ -100,6 +68,8 @@ def upload_csv():
     if not file.filename.lower().endswith(".csv"):
         flash("Only CSV files are allowed.")
         return redirect(url_for("officer"))
+
+    conn = None
 
     try:
 
@@ -162,12 +132,19 @@ def upload_csv():
         """, records)
 
         conn.commit()
-        conn.close()
 
         flash(f"{len(records)} complaints uploaded successfully!")
 
     except Exception as e:
+
+        if conn:
+            conn.rollback()
+
         flash(f"CSV upload failed: {str(e)}")
+
+    finally:
+        if conn:
+            conn.close()
 
     return redirect(url_for("officer"))
 
