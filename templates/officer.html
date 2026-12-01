@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Officer Dashboard</h2>
+
+<div class="stats">
+
+    <div class="stat">
+        <h3>Total Complaints</h3>
+        <h2>{{ total }}</h2>
+    </div>
+
+    <div class="stat">
+        <h3>Pending</h3>
+        <h2>{{ pending }}</h2>
+    </div>
+
+    <div class="stat">
+        <h3>Solved</h3>
+        <h2>{{ solved }}</h2>
+    </div>
+
+</div>
+
+
+<!-- CSV UPLOAD -->
+
+<div class="card">
+
+    <h2>Bulk Complaint Upload</h2>
+
+    <p>Upload CSV containing multiple complaints.</p>
+
+    <form action="/upload-csv"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Select CSV File</label>
+
+        <input
+            type="file"
+            name="csv_file"
+            accept=".csv"
+            required
+        >
+
+        <button type="submit">
+            Upload CSV
+        </button>
+
+    </form>
+
+    <p>
+        Required columns:
+        problem, state, district, department
+    </p>
+
+    <p>
+        Optional column: status
+    </p>
+
+    <a href="{{ url_for('static', filename='sample.csv') }}">
+        Download CSV Format
+    </a>
+
+</div>
+
+
+<!-- FILTER -->
+
+<div class="card">
+
+    <h3>Filter Complaints</h3>
+
+    <form action="/filter" method="GET">
+
+        <label>State</label>
+
+        <select name="state">
+            <option value="">All States</option>
+            <option>Madhya Pradesh</option>
+            <option>Uttar Pradesh</option>
+            <option>Delhi</option>
+        </select>
+
+        <label>District</label>
+
+        <select name="district">
+            <option value="">All Districts</option>
+            <option>Bhopal</option>
+            <option>Indore</option>
+            <option>Ujjain</option>
+            <option>Jabalpur</option>
+        </select>
+
+        <label>Department</label>
+
+        <select name="department">
+            <option value="">All Departments</option>
+            <option>Water Supply</option>
+            <option>Electricity</option>
+            <option>Roads</option>
+            <option>Sanitation</option>
+            <option>Health</option>
+            <option>Education</option>
+            <option>Food and Civil Supplies</option>
+            <option>Drainage</option>
+        </select>
+
+        <label>Status</label>
+
+        <select name="status">
+            <option value="">All Status</option>
+            <option>Pending</option>
+            <option>Solved</option>
+        </select>
+
+        <button type="submit">
+            Apply Filters
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- COMPLAINT TABLE -->
+
+<div class="card">
+
+    <h3>Complaint Records</h3>
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Problem</th>
+            <th>Location</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for c in complaints %}
+
+        <tr>
+
+            <td>{{ c.id }}</td>
+
+            <td>{{ c.problem }}</td>
+
+            <td>
+                {{ c.district }}, {{ c.state }}
+            </td>
+
+            <td>{{ c.department }}</td>
+
+            <td>{{ c.status }}</td>
+
+            <td>
+
+                <form
+                    method="POST"
+                    action="/update/{{ c.id }}"
+                >
+
+                    <select name="status">
+
+                        <option value="Pending"
+                        {% if c.status == 'Pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="Solved"
+                        {% if c.status == 'Solved' %}selected{% endif %}>
+                            Solved
+                        </option>
+
+                    </select>
+
+                    <input
+                        name="officer_note"
+                        placeholder="Officer remarks"
+                    >
+
+                    <button type="submit">
+                        Update
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="6">No complaints found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+
+<a href="/analysis">
+    <button>Open AI Analysis</button>
+</a>
+
+{% endblock %}

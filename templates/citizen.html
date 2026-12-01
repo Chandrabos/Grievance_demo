@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2>Citizen Complaint Registration</h2>
+
+    <form method="POST">
+
+        <label>Describe Your Problem</label>
+
+        <textarea
+            name="problem"
+            rows="5"
+            required
+            placeholder="Enter your complaint..."
+        ></textarea>
+
+        <label>State</label>
+
+        <select name="state" required>
+            <option value="">Select State</option>
+            <option>Madhya Pradesh</option>
+            <option>Uttar Pradesh</option>
+            <option>Delhi</option>
+            <option>Maharashtra</option>
+            <option>Rajasthan</option>
+        </select>
+
+        <label>District</label>
+
+        <select name="district" required>
+            <option value="">Select District</option>
+            <option>Bhopal</option>
+            <option>Indore</option>
+            <option>Ujjain</option>
+            <option>Jabalpur</option>
+            <option>Gwalior</option>
+        </select>
+
+        <label>Department</label>
+
+        <select name="department" required>
+            <option value="">Select Department</option>
+            <option>Water Supply</option>
+            <option>Electricity</option>
+            <option>Roads</option>
+            <option>Sanitation</option>
+            <option>Health</option>
+            <option>Education</option>
+            <option>Food and Civil Supplies</option>
+            <option>Drainage</option>
+        </select>
+
+        <button type="submit">
+            Submit Complaint
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

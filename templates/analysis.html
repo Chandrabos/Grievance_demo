@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Grievance Intelligence Analysis</h2>
+
+<div class="card">
+
+    <h3>1. Recurring Pattern Detection</h3>
+
+    <p>
+        TF-IDF + KMeans Clustering
+    </p>
+
+    <form method="POST" action="/analysis/recurring">
+
+        <button type="submit">
+            Detect Recurring Patterns
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="card">
+
+    <h3>2. Root Cause Analysis</h3>
+
+    <p>
+        Decision Tree Machine Learning
+    </p>
+
+    <form method="POST" action="/analysis/root-cause">
+
+        <button type="submit">
+            Find Root Causes
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="card">
+
+    <h3>3. Repeat Complaint Prevention</h3>
+
+    <p>
+        Rule-Based Risk Detection
+    </p>
+
+    <form method="POST" action="/analysis/prevention">
+
+        <button type="submit">
+            Generate Prevention Report
+        </button>
+
+    </form>
+
+</div>
+
+
+{% if result %}
+
+<div class="card">
+
+    <h2>{{ analysis_type }}</h2>
+
+    {% if result is mapping %}
+
+        <p>{{ result.message }}</p>
+
+        {% if result.recurring_groups %}
+
+            <h3>Recurring Groups</h3>
+
+            {% for item in result.recurring_groups %}
+
+                <div class="analysis-result">
+                    <h4>Cluster {{ item.cluster }}</h4>
+
+                    <p>Complaints: {{ item.complaint_count }}</p>
+
+                    <p>State: {{ item.state }}</p>
+
+                    <p>District: {{ item.district }}</p>
+
+                    <p>Department: {{ item.department }}</p>
+
+                    <strong>Examples:</strong>
+
+                    {% for problem in item.examples %}
+                        <p>{{ problem }}</p>
+                    {% endfor %}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        {% if result.feature_importance %}
+
+            <h3>Feature Importance</h3>
+
+            {% for key, value in result.feature_importance.items() %}
+
+                <p>{{ key }} : {{ value }}</p>
+
+            {% endfor %}
+
+            <h3>Department Analysis</h3>
+
+            {% for item in result.department_analysis %}
+
+                <div class="analysis-result">
+
+                    <p>District: {{ item.district }}</p>
+                    <p>Department: {{ item.department }}</p>
+                    <p>Total: {{ item.total }}</p>
+                    <p>Pending: {{ item.pending }}</p>
+                    <p>Solved: {{ item.solved }}</p>
+
+                </div>
+
+            {% endfor %}
+
+            <p>{{ result.interpretation }}</p>
+
+        {% endif %}
+
+
+        {% if result.results %}
+
+            <h3>Prevention Alerts</h3>
+
+            {% for item in result.results %}
+
+                <div class="analysis-result">
+
+                    <h3>{{ item.alert }}</h3>
+
+                    <p>State: {{ item.state }}</p>
+                    <p>District: {{ item.district }}</p>
+                    <p>Department: {{ item.department }}</p>
+
+                    <p>Total: {{ item.total }}</p>
+                    <p>Pending: {{ item.pending }}</p>
+                    <p>Solved: {{ item.solved }}</p>
+
+                    <h3>Risk Score: {{ item.risk_score }}/100</h3>
+
+                    <strong>Recommendations</strong>
+
+                    {% for recommendation in item.recommendations %}
+
+                        <p>{{ recommendation }}</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% else %}
+
+        <p>{{ result }}</p>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}
